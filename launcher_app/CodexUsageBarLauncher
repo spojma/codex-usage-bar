@@ -1,0 +1,18 @@
+#!/bin/zsh
+set -u
+
+LABEL="com.local.codex-usage-bar"
+DOMAIN="gui/$(id -u)"
+PLIST_PATH="$HOME/Library/LaunchAgents/$LABEL.plist"
+
+if [[ ! -f "$PLIST_PATH" ]]; then
+    /usr/bin/osascript -e \
+        'display alert "Codex Usage Bar is not installed" message "Run Install.command first." as critical'
+    exit 1
+fi
+
+if ! /bin/launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
+    /bin/launchctl bootstrap "$DOMAIN" "$PLIST_PATH" >/dev/null 2>&1
+fi
+
+/bin/launchctl kickstart "$DOMAIN/$LABEL"
